@@ -106,6 +106,24 @@
   }
   function bongImg(cls) { return `<img src="img/bong.png" alt="Bông" class="bong bong-talk ${cls || ''}">`; }
 
+  /* Nút loa bật/tắt giọng đọc của Bông (dùng chung cho mọi chặng, lưu theo máy) */
+  function voiceBtn(extra) {
+    const on = () => DB.settings.voice !== false;
+    const paint = b => { b.textContent = on() ? '🔊' : '🔇'; b.classList.toggle('off', !on()); b.title = on() ? 'Đang bật giọng Bông. Chạm để tắt' : 'Đang tắt giọng Bông. Chạm để bật'; b.setAttribute('aria-pressed', on() ? 'true' : 'false'); };
+    const b = h(`<button class="iconbtn voice-tg ${extra || ''}" aria-label="Bật hoặc tắt giọng đọc của Bông"></button>`);
+    paint(b);
+    b.onclick = () => {
+      DB.settings.voice = !on(); save(); $$('.voice-tg').forEach(paint);
+      if (!on()) { Voice.stop(); toast('🔇 Đã tắt giọng Bông'); }
+      else {
+        toast('🔊 Bông sẽ đọc to nhé!');
+        const scr = b.closest('.screen') || document; const bub = $('#body .bubble .txt', scr) || $('#body .bubble', scr) || $('.bubble .txt', scr) || $('.bubble', scr);
+        if (bub) Voice.speak(bub.textContent);
+      }
+    };
+    return b;
+  }
+
   /* ---------- Huy hiệu ---------- */
   const BADGES = [
     { id: 'first', icon: '🚀', name: 'Phi hành gia nhí', desc: 'Hoàn thành chặng học đầu tiên' },
@@ -125,7 +143,7 @@
 
   /* ---------- API chung cho các hoạt động ---------- */
   const App = {
-    $, $$, h, esc, fmt, plain, shuffle, today, beep, toast, confetti, modal, bongImg, Voice,
+    $, $$, h, esc, fmt, plain, shuffle, today, beep, toast, confetti, modal, bongImg, Voice, voiceBtn,
     get db() { return DB; },
     profile() { return DB && DB.profiles.find(p => p.id === DB.current) || null; },
     save,
@@ -344,6 +362,7 @@
       <span class="pill">⏱ ${mins} phút</span><span class="pill">★ ${got}/${L.stages.length * 3}</span>
       <button class="iconbtn" id="setBtn" aria-label="Cài đặt">⚙️</button></div>`);
     $('#backBtn', bar).onclick = () => App.go('map'); $('#setBtn', bar).onclick = () => App.go('settings');
+    bar.insertBefore(voiceBtn(), $('#setBtn', bar));
     root.appendChild(bar);
     const nextMain = main.find(s => !st.stages[s.key]);
     const sayTxt = nextMain ? (got ? 'Mình học tiếp nhé! Chặng tiếp theo là ' + nextMain.name + '.' : 'Chào {name}! Bài này có ' + main.length + ' chặng chính, khoảng ' + mainMin + ' phút. Học xong chặng chính rồi chơi chặng thưởng nhé!')
@@ -468,7 +487,7 @@
 
     // Ôn tập học kì
     const ex = (p.exams || []).slice().reverse();
-    const secE = h(`<div class="card sec"><h3>📝 Bài kiểm tra ôn tập học kì I</h3>${ex.length ? `<table><thead><tr><th>Ngày</th><th>Đề</th><th>Điểm</th><th>Thời gian</th><th>Mất điểm nhiều nhất ở</th></tr></thead><tbody>${ex.slice(0, 12).map(x => { const tp = Object.entries(x.lost || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => window.EXAM_HK1 ? window.EXAM_HK1.TOPICS[t].name : t).join(', '); return `<tr><td>${x.d}</td><td>${x.kind === 'dc' ? 'Theo đề cương' : 'Luyện thêm'}</td><td><b>${String(x.score).replace('.', ',')}</b> / 10</td><td>${Math.ceil(x.sec / 60)} phút</td><td style="font-size:15px">${esc(tp || '—')}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Con chưa làm bài kiểm tra nào.</p>'}</div>`);
+    const secE = h(`<div class="card sec"><h3>📝 Bài kiểm tra ôn tập học kì I</h3>${ex.length ? `<table><thead><tr><th>Ngày</th><th>Đề</th><th>Điểm</th><th>Thời gian</th><th>Mất điểm nhiều nhất ở</th></tr></thead><tbody>${ex.slice(0, 12).map(x => { const tp = Object.entries(x.lost || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => window.EXAM_HK1 ? window.EXAM_HK1.TOPICS[t].name : t).join(', '); return `<tr><td>${x.d}</td><td>${x.kind === 'dc' ? 'Theo đề cương' : 'Ngoài đề cương'}</td><td><b>${String(x.score).replace('.', ',')}</b> / 10</td><td>${Math.ceil(x.sec / 60)} phút</td><td style="font-size:15px">${esc(tp || '—')}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Con chưa làm bài kiểm tra nào.</p>'}</div>`);
     pp.appendChild(secE);
 
     // Chỗ hay sai

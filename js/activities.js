@@ -772,7 +772,8 @@
       st.visits = (st.visits || 0) + 1; st.lastAt = A.today(); A.save();
       const bar = topbar('Bài ' + L.num + '. ' + L.title, 'map'); root.appendChild(bar);
       if (L.v2) { $('#backBtn', bar).onclick = () => A.go('lessonIntro', id); return this.openV2(root, L, st, id, stageIdx); }
-      const scr = h(`<div class="screen"><div class="lessonbar"><div class="stages"></div></div><div class="progress"><div style="width:0"></div></div><div id="body"></div></div>`);
+      const scr = h(`<div class="screen"><div class="lessonbar"><div class="stages"></div><span class="sh-voice"></span></div><div class="progress"><div style="width:0"></div></div><div id="body"></div></div>`);
+      $('.sh-voice', scr).appendChild(A.voiceBtn());
       root.appendChild(scr);
       this.timer = setInterval(() => { if (!document.hidden) { st.timeSec += 5; A.save(); } }, 5000);
       let si = stageIdx, pi = 0;
@@ -810,8 +811,9 @@
     openV2(root, L, st, id, si) {
       const sg = L.stages[si], main = L.stages.filter(s => !s.bonus);
       const num = L.stages.indexOf(sg) + 1;
-      const scr = h(`<div class="screen"><div class="stagehead"><span class="sh-emo">${sg.icon}</span><div><div class="sh-meta">${sg.bonus ? '🎁 Chặng thưởng' : 'Chặng ' + num} · khoảng ${sg.minutes} phút</div><div class="sh-name">${esc(sg.name)}</div></div><div class="spacer"></div><div class="sh-steps"></div></div>
+      const scr = h(`<div class="screen"><div class="stagehead"><span class="sh-emo">${sg.icon}</span><div><div class="sh-meta">${sg.bonus ? '🎁 Chặng thưởng' : 'Chặng ' + num} · khoảng ${sg.minutes} phút</div><div class="sh-name">${esc(sg.name)}</div></div><div class="spacer"></div><div class="sh-steps"></div><span class="sh-voice"></span></div>
         <div class="progress"><div style="width:0"></div></div><div id="body"></div></div>`);
+      $('.sh-voice', scr).appendChild(A.voiceBtn());
       root.appendChild(scr);
       this.timer = setInterval(() => { if (!document.hidden) { st.timeSec += 5; A.save(); } }, 5000);
       let pi = 0; const acc = { s: 0, t: 0 };
